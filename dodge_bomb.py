@@ -28,7 +28,13 @@ def check_bound(rct: pg.Rect) -> tuple[bool, bool]:
         tate = False  # はみ出ていたらFalseを返す
     return yoko, tate
 
+
 def gameover(screen: pg.Surface) -> None:
+    """
+    引数：画面全体
+    戻り値：ゲームオーバー画面
+    5秒経ったら自動でゲーム終了
+    """
     gmov = pg.Surface((WIDTH, HEIGHT))
     pg.draw.rect(gmov, (0, 0, 0), pg.Rect(0, 0, WIDTH, HEIGHT))
     gmov.set_alpha(200)
@@ -46,6 +52,21 @@ def gameover(screen: pg.Surface) -> None:
     time.sleep(5)
 
 
+def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
+    """
+    戻り値：大きさ変化具合、加速度変化具合のタプル
+    mainで作ったbb_imgとは別物扱い
+    """
+    bb_imgs = []
+    for r in range(1, 11):
+        bb_img = pg.Surface((20*r, 20*r))
+        pg.draw.circle(bb_img, (255, 0, 0), (10*r, 10*r), 10*r)
+        bb_img.set_colorkey((0, 0, 0))
+        bb_imgs.append(bb_img)
+    bb_accs = [a for a in range(1, 11)]
+    return bb_imgs, bb_accs
+
+
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
@@ -60,6 +81,10 @@ def main():
     bb_rct.center = random.randint(0, WIDTH) , random.randint(0, HEIGHT)
     clock = pg.time.Clock()
     tmr = 0
+    bb_imgs, bb_accs = init_bb_imgs()
+    sum_mv = [0, 0]
+    vx = +5
+    vy = +5
 
     while True:
         for event in pg.event.get():
@@ -72,14 +97,13 @@ def main():
 
         key_lst = pg.key.get_pressed()
         sum_mv = [0, 0]
-        vx = +5
-        vy = +5
+     
         for key, mv in DELTA.items():
             if key_lst[key]:
                 sum_mv[0] += mv[0]  # 横方向移動
                 sum_mv[1] += mv[1]  # 縦方向移動
-
         kk_rct.move_ip(sum_mv)
+
         if check_bound(kk_rct) != (True, True):
             kk_rct.move_ip(-sum_mv[0], -sum_mv[1])
         yoko, tate = check_bound(bb_rct)
@@ -87,7 +111,14 @@ def main():
             vx *= -1
         if not tate :
             vy *= -1
-        bb_rct.move_ip(vx, vy)
+
+        avx = vx*bb_accs[min(tmr//500, 9)]
+        avy = vy*bb_accs[min(tmr//500, 9)]
+        bb_img = bb_imgs[min(tmr//500, 9)]
+        # bb_rct = bb_img.get_rect()
+        bb_rct.move_ip(avx, avy)
+        bb_rct.width = bb_img.get_rect().width
+        bb_rct.height = bb_img.get_rect().height
         screen.blit(kk_img, kk_rct)
         screen.blit(bb_img, bb_rct)
         pg.display.update()
