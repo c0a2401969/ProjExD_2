@@ -71,12 +71,12 @@ def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
     kk_img = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)
     kk_dict = {
         (0, 0): pg.transform.rotozoom(kk_img, 0, 1.0),  # キー押下なし
-        (+5, 0): pg.transform.rotozoom(kk_img, 180, 1.0),  # 右
-        (+5, -5): pg.transform.rotozoom(kk_img, 360-45, 1.0),  # 右上
-        (0, -5): pg.transform.rotozoom(kk_img, 360-90, 1.0),  # 上
-        (-5, -5): pg.transform.rotozoom(kk_img, 180+45, 1.0),  # 左上
+        (+5, 0): pg.transform.ratozoom(kk_img, 180, 1.0),  # 右
+        (+5, -5): pg.transform.rotozoom(kk_img, 360 - 45, 1.0),  # 右上
+        (0, -5): pg.transform.rotozoom(kk_img, 360 - 90, 1.0),  # 上
+        (-5, -5): pg.transform.rotozoom(kk_img, 180 + 45, 1.0),  # 左上
         (-5, 0): pg.transform.rotozoom(kk_img, 0, 1.0),  # 左
-        (-5, +5): pg.transform.rotozoom(kk_img, 90+45, 1.0),  # 左下
+        (-5, +5): pg.transform.rotozoom(kk_img, 90 + 45, 1.0),  # 左下
         (0, +5): pg.transform.rotozoom(kk_img, 90, 1.0),  # 下
         (+5, +5): pg.transform.rotozoom(kk_img, 45, 1.0),  # 右下
     }
