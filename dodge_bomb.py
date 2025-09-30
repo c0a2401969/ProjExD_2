@@ -67,6 +67,22 @@ def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
     return bb_imgs, bb_accs
 
 
+def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
+    kk_img = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)
+    kk_dict = {
+        (0, 0): pg.transform.rotozoom(kk_img, 0, 1.0),  # キー押下なし
+        (+5, 0): pg.transform.rotozoom(kk_img, 180, 1.0),  # 右
+        (+5, -5): pg.transform.rotozoom(kk_img, 360-45, 1.0),  # 右上
+        (0, -5): pg.transform.rotozoom(kk_img, 360-90, 1.0),  # 上
+        (-5, -5): pg.transform.rotozoom(kk_img, 180+45, 1.0),  # 左上
+        (-5, 0): pg.transform.rotozoom(kk_img, 0, 1.0),  # 左
+        (-5, +5): pg.transform.rotozoom(kk_img, 90+45, 1.0),  # 左下
+        (0, +5): pg.transform.rotozoom(kk_img, 90, 1.0),  # 下
+        (+5, +5): pg.transform.rotozoom(kk_img, 45, 1.0),  # 右下
+    }
+    return kk_dict
+
+
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
@@ -85,6 +101,7 @@ def main():
     sum_mv = [0, 0]
     vx = +5
     vy = +5
+    kk_imgs = get_kk_imgs()
 
     while True:
         for event in pg.event.get():
@@ -102,6 +119,7 @@ def main():
             if key_lst[key]:
                 sum_mv[0] += mv[0]  # 横方向移動
                 sum_mv[1] += mv[1]  # 縦方向移動
+        kk_img = kk_imgs[tuple(sum_mv)]
         kk_rct.move_ip(sum_mv)
 
         if check_bound(kk_rct) != (True, True):
